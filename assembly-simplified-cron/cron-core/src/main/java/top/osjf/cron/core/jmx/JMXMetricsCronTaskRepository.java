@@ -123,6 +123,14 @@ public class JMXMetricsCronTaskRepository extends DelegatingCronTaskRepository i
      * {@inheritDoc}
      */
     @Override
+    public Builder newBuilder() {
+        return CronTaskBuilder.forRepository(this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public String register(String expression, Runnable runnable) throws CronInternalException {
         String id = super.register(expression, runnable);
         registerTaskTotal.incrementAndGet();
