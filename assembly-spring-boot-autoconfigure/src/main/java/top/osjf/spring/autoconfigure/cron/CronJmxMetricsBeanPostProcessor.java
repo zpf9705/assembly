@@ -18,8 +18,6 @@
 package top.osjf.spring.autoconfigure.cron;
 
 import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.DisposableBean;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import top.osjf.commons.lang.NotNull;
 import top.osjf.cron.core.jmx.JMXMetricsCronTaskRepository;
@@ -39,9 +37,6 @@ import top.osjf.cron.core.repository.CronTaskRepository;
  * </li>
  * <li>No Micrometer {@code MeterRegistry} present in application environment.</li>
  * </ul>
- * When conditions satisfied, returns {@link SpringAdapterJMXMetricsCronTaskRepository},
- * which bridges component lifecycle to Spring {@link org.springframework.beans.factory.InitializingBean}
- * and {@link org.springframework.beans.factory.DisposableBean}.
  *
  * @author <a href="mailto:929160069@qq.com">zhangpengfei</a>
  * @since 3.0.2
@@ -51,45 +46,8 @@ class CronJmxMetricsBeanPostProcessor implements BeanPostProcessor {
     @Override
     public Object postProcessBeforeInitialization(@NotNull Object bean, @NotNull String beanName) throws BeansException {
         if (bean instanceof CronTaskRepository && !(bean instanceof JMXMetricsCronTaskRepository)) {
-            return new SpringAdapterJMXMetricsCronTaskRepository((CronTaskRepository) bean);
+            return new JMXMetricsCronTaskRepository((CronTaskRepository) bean);
         }
         return bean;
-    }
-
-    /**
-     * Spring lifecycle adapter for {@link JMXMetricsCronTaskRepository}.
-     *
-     * <p>The base {@link JMXMetricsCronTaskRepository} defines custom lifecycle methods
-     * {@code initialize()} and {@code stop()}, but does not implement Spring lifecycle interfaces.
-     * This subclass bridges those custom methods to Spring standard {@link InitializingBean}
-     * and {@link DisposableBean}.
-     *
-     * <p>Lifecycle sequence:
-     * <ul>
-     * <li>{@link #afterPropertiesSet()} triggers {@link #initialize()}, which registers JMX MBean
-     * and initializes the underlying delegate repository.</li>
-     * <li>{@link #destroy()} triggers {@link #stop()}, which unregisters JMX MBean and
-     * shuts down the underlying delegate repository.</li>
-     * </ul>
-     *
-     * <p>Used together with {@link CronJmxMetricsBeanPostProcessor}, which produces instances
-     * of this adapter to avoid duplicate initialization of the raw delegate repository
-     */
-    private static class SpringAdapterJMXMetricsCronTaskRepository
-            extends JMXMetricsCronTaskRepository implements InitializingBean, DisposableBean {
-
-        public SpringAdapterJMXMetricsCronTaskRepository(CronTaskRepository delegate) {
-            super(delegate);
-        }
-
-        @Override
-        public void afterPropertiesSet() throws Exception {
-            initialize();
-        }
-
-        @Override
-        public void destroy() {
-            stop();
-        }
     }
 }
