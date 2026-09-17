@@ -17,12 +17,39 @@
 
 package top.osjf.cron.datasource.driven.scheduled;
 
+import top.osjf.commons.lang.Nullable;
+
 /**
- * Post-processor interface for resolved task {@link Runnable}.
+ * Post‑processor for scheduler‑resolved task {@link Runnable} instance.
  *
- * <p>Implement this interface to customize, wrap, enhance or replace the
- * {@link Runnable} instance after the scheduler has resolved the target
- * task bean and method.
+ * <p>This is a framework SPI extension interface. It is triggered after the scheduler resolves target
+ * task bean and target execution method, and before building the actual scheduled job.
+ *
+ * <p>Main capabilities for implementors:
+ * <ul>
+ *     <li>Wrap the original {@link Runnable} to add cross‑cut logic: monitoring, tracing, log, context
+ *     transmission, exception interception</li>
+ *     <li>Enhance execution behavior of the task</li>
+ *     <li>Completely replace the original task {@link Runnable} with custom implementation</li>
+ * </ul>
+ *
+ * <p>Multiple registered post‑processors work in <b>chained invocation</b>:
+ * The return value of the former post‑processor is passed as {@code resolvedRunnable} input argument to
+ * the next post‑processor.The final returned {@code Runnable} of the last processor will be submitted to
+ * scheduler for scheduling execution.
+ *
+ * <p><b>Important constraints:</b>
+ * <ol>
+ *     <li>Do NOT modify internal state / properties of incoming {@link TaskElement} in post‑processing
+ *     logic. Any property modification here will bypass the framework's task‑change notification mechanism
+ *     and cause inconsistency between in‑memory model and persistent storage.</li>
+ *     <li>Do NOT return {@code null}. If no enhancement is required, return the original {@code resolvedRunnable}
+ *      directly.</li>
+ *     <li>Implementor should not perform heavy blocking / time‑consuming operations within this post‑process method,
+ *         this method runs in the scheduler task‑resolving phase and may block task registration.</li>
+ *     <li>Any runtime exception thrown from this method will interrupt the registration of current task.
+ *     </li>
+ * </ol>
  *
  * @author <a href="mailto:929160069@qq.com">zhangpengfei</a>
  * @since 3.0.2
@@ -30,10 +57,12 @@ package top.osjf.cron.datasource.driven.scheduled;
 public interface ResolvedRunnablePostProcessor {
 
     /**
-     * Post-process the resolved task {@link Runnable}.
-     * @param resolvedRunnable the original Runnable resolved by the scheduler
-     * @param taskElement the task configuration element
-     * @return the final Runnable instance used for scheduling execution
+     * Post‑process the resolved task {@link Runnable} instance.
+     * @param resolvedRunnable the original task runnable resolved by scheduler.
+     * @param taskElement task configuration metadata element, carries full definition information of current task.
+     * @return final {@link Runnable} instance for scheduler execution. May return {@code null}: if returns
+     * {@code null}, framework will fall back to use the original {@code resolvedRunnable}. If you do not need
+     * any enhancement, you can explicitly return the original {@code resolvedRunnable} directly.
      */
-    Runnable postProcessResolvedRunnable(Runnable resolvedRunnable, TaskElement taskElement);
+    @Nullable Runnable postProcessResolvedRunnable(Runnable resolvedRunnable, TaskElement taskElement);
 }
