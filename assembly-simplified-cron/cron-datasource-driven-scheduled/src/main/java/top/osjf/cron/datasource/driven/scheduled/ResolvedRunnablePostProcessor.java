@@ -61,8 +61,9 @@ public interface ResolvedRunnablePostProcessor {
      * @param resolvedRunnable the original task runnable resolved by scheduler.
      * @param taskElement task configuration metadata element, carries full definition information of current task.
      * @return final {@link Runnable} instance for scheduler execution. May return {@code null}: if returns
-     * {@code null}, framework will fall back to use the original {@code resolvedRunnable}. If you do not need
-     * any enhancement, you can explicitly return the original {@code resolvedRunnable} directly.
+     * {@code null}, framework will fall back to use the original {@code resolvedRunnable} and no subsequent
+     * ResolvedRunnablePostProcessors will be invoked. If you do not need any enhancement, you can explicitly
+     * return the original {@code resolvedRunnable} directly.
      */
     @Nullable Runnable postProcessResolvedRunnable(Runnable resolvedRunnable, TaskElement taskElement);
 }
