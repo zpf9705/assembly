@@ -545,10 +545,16 @@ public abstract class AbstractDatasourceDrivenScheduled
 
        // ====================== 4. Execute Runnable Post Processor======================
         if (resolvedRunnablePostProcessors != null) {
+            Runnable result = taskRunnable;
             for (ResolvedRunnablePostProcessor postProcessor : resolvedRunnablePostProcessors) {
                 // Invoke the post processor to handle the resolved task Runnable.
-                taskRunnable = postProcessor.postProcessResolvedRunnable(taskRunnable, taskElement);
+                Runnable current = postProcessor.postProcessResolvedRunnable(result, taskElement);
+                if (current == null) {
+                     break; // Returning null will no longer execute subsequent processors.
+                }
+                result = current;
             }
+            taskRunnable = result;
         }
 
         // ====================== 5. Register tasks with the scheduled task repository======================
