@@ -38,67 +38,115 @@ public class PropertiesParsedThreadPoolExecutor extends ThreadPoolExecutor imple
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#corePoolSize}
      */
     public static final String PROPERTY_OF_CORE_SIZE = "corePoolSize";
+    /**
+     * @since 3.0.2
+     */
+    public static final int DEFAULT_VALUE_OF_CORE_SIZE = Runtime.getRuntime().availableProcessors();
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#maximumPoolSize}
      */
     public static final String PROPERTY_OF_MAX_SIZE = "maximumPoolSize";
+    /**
+     * @since 3.0.2
+     */
+    public static final int DEFAULT_VALUE_OF_MAX_SIZE = Runtime.getRuntime().availableProcessors() + 1;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#keepAliveTime}
      */
     public static final String PROPERTY_OF_KEEP_ALIVE = "keepAlive";
+    /**
+     * @since 3.0.2
+     */
+    public static final long DEFAULT_VALUE_OF_KEEP_ALIVE = 60L;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#keepAliveTime}
      */
     public static final String PROPERTY_OF_KEEP_ALIVE_UNIT = "keepAliveUnit";
+    /**
+     * @since 3.0.2
+     */
+    public static final TimeUnit DEFAULT_VALUE_OF_KEEP_ALIVE_UNIT = TimeUnit.SECONDS;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#workQueue}
      */
     public static final String PROPERTY_OF_QUEUE_CAPACITY = "queueCapacity";
+    /**
+     * @since 3.0.2
+     */
+    public static final int DEFAULT_VALUE_OF_QUEUE_CAPACITY = 1000;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#threadFactory}
      */
     public static final String PROPERTY_OF_THREAD_NAME_PREFIX = "threadNamePrefix";
+    /**
+     * @since 3.0.2
+     */
+    public static final String DEFAULT_VALUE_OF_THREAD_NAME_PREFIX  = "Monitor-Task-";
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#allowCoreThreadTimeOut}
      */
     public static final String PROPERTY_OF_ALLOW_CORE_THREAD_TIMEOUT = "allowCoreThreadTimeout";
+    /**
+     * @since 3.0.2
+     */
+    public static final boolean DEFAULT_VALUE_OF_ALLOW_CORE_THREAD_TIMEOUT  = true;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@link ThreadPoolExecutor#awaitTermination}
      */
     public static final String PROPERTY_OF_AWAIT_TERMINATION = "awaitTermination";
+    /**
+     * @since 3.0.2
+     */
+    public static final boolean DEFAULT_VALUE_OF_AWAIT_TERMINATION  = false;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@link ThreadPoolExecutor#awaitTermination}
      */
     public static final String PROPERTY_OF_AWAIT_TERMINATION_TIMEOUT = "awaitTerminationTimeout";
+    /**
+     * @since 3.0.2
+     */
+    public static final long DEFAULT_VALUE_OF_AWAIT_TERMINATION_TIMEOUT  = 10L;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@link ThreadPoolExecutor#awaitTermination}
      */
     public static final String PROPERTY_OF_AWAIT_TERMINATION_TIMEOUT_UNIT = "awaitTerminationTimeoutUnit";
+    /**
+     * @since 3.0.2
+     */
+    public static final TimeUnit DEFAULT_VALUE_OF_AWAIT_TERMINATION_TIMEOUT_UNIT  = TimeUnit.SECONDS;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#handler}
      */
     public static final String PROPERTY_OF_REJECT_RETRY_TIMEOUT = "rejectRetryTimeout";
+    /**
+     * @since 3.0.2
+     */
+    public static final long DEFAULT_VALUE_OF_REJECT_RETRY_TIMEOUT = 10L;
 
     /**
      * The {@link InitializeProperties} configuration attribute name of {@code ThreadPoolExecutor#handler}
      */
     public static final String PROPERTY_OF_REJECT_RETRY_TIMEOUT_UNIT = "rejectRetryTimeoutUnit";
+    /**
+     * @since 3.0.2
+     */
+    public static final TimeUnit DEFAULT_VALUE_OF_REJECT_RETRY_TIMEOUT_UNIT = TimeUnit.SECONDS;
 
-    private boolean awaitTermination = false;
+    private final boolean awaitTermination;
 
-    private long awaitTerminationTimeout = 10L;
+    private final long awaitTerminationTimeout;
 
-    private TimeUnit awaitTerminationTimeoutUnit = TimeUnit.SECONDS;
+    private final TimeUnit awaitTerminationTimeoutUnit;
 
     /**
      * Creates a new {@code SuperiorPropertiesParsedThreadPoolExecutor} with the given initial
@@ -107,21 +155,21 @@ public class PropertiesParsedThreadPoolExecutor extends ThreadPoolExecutor imple
      */
     public PropertiesParsedThreadPoolExecutor(InitializeProperties properties) {
         super(
-                properties.getInteger(PROPERTY_OF_CORE_SIZE, Runtime.getRuntime().availableProcessors()),
-                properties.getInteger(PROPERTY_OF_MAX_SIZE, Runtime.getRuntime().availableProcessors() + 1),
-                properties.getLong( PROPERTY_OF_KEEP_ALIVE, 60L),
-                properties.getEnum(PROPERTY_OF_KEEP_ALIVE_UNIT, TimeUnit.class, TimeUnit.SECONDS),
-                new ArrayBlockingQueue<>(properties.getInteger(PROPERTY_OF_QUEUE_CAPACITY, 1000)),
+                properties.getInteger(PROPERTY_OF_CORE_SIZE, DEFAULT_VALUE_OF_CORE_SIZE),
+                properties.getInteger(PROPERTY_OF_MAX_SIZE, DEFAULT_VALUE_OF_MAX_SIZE),
+                properties.getLong( PROPERTY_OF_KEEP_ALIVE, DEFAULT_VALUE_OF_KEEP_ALIVE),
+                properties.getEnum(PROPERTY_OF_KEEP_ALIVE_UNIT, TimeUnit.class, DEFAULT_VALUE_OF_KEEP_ALIVE_UNIT),
+                new ArrayBlockingQueue<>(properties.getInteger(PROPERTY_OF_QUEUE_CAPACITY, DEFAULT_VALUE_OF_QUEUE_CAPACITY)),
                 new PropertiesParsedThreadFactoryImpl(properties),
                 new PropertiesParsedRejectedExecutionHandler(properties)
         );
-        allowCoreThreadTimeOut(properties.getBoolean(PROPERTY_OF_ALLOW_CORE_THREAD_TIMEOUT, true));
+        allowCoreThreadTimeOut(properties.getBoolean(PROPERTY_OF_ALLOW_CORE_THREAD_TIMEOUT, DEFAULT_VALUE_OF_ALLOW_CORE_THREAD_TIMEOUT));
         this.awaitTermination
-                = properties.getBoolean(PROPERTY_OF_AWAIT_TERMINATION, this.awaitTermination);
+                = properties.getBoolean(PROPERTY_OF_AWAIT_TERMINATION, DEFAULT_VALUE_OF_AWAIT_TERMINATION);
         this.awaitTerminationTimeout
-                = properties.getLong(PROPERTY_OF_AWAIT_TERMINATION_TIMEOUT, this.awaitTerminationTimeout);
+                = properties.getLong(PROPERTY_OF_AWAIT_TERMINATION_TIMEOUT, DEFAULT_VALUE_OF_AWAIT_TERMINATION_TIMEOUT);
         this.awaitTerminationTimeoutUnit
-                = properties.getEnum(PROPERTY_OF_AWAIT_TERMINATION_TIMEOUT_UNIT, TimeUnit.class, this.awaitTerminationTimeoutUnit);
+                = properties.getEnum(PROPERTY_OF_AWAIT_TERMINATION_TIMEOUT_UNIT, TimeUnit.class, DEFAULT_VALUE_OF_AWAIT_TERMINATION_TIMEOUT_UNIT);
     }
 
     @Override
@@ -138,7 +186,7 @@ public class PropertiesParsedThreadPoolExecutor extends ThreadPoolExecutor imple
         private final String threadNamePrefix;
 
         public PropertiesParsedThreadFactoryImpl(InitializeProperties properties) {
-            threadNamePrefix = properties.getProperty(PROPERTY_OF_THREAD_NAME_PREFIX, "monitor-task-");
+            threadNamePrefix = properties.getProperty(PROPERTY_OF_THREAD_NAME_PREFIX, DEFAULT_VALUE_OF_THREAD_NAME_PREFIX);
         }
 
         @Override
@@ -158,9 +206,9 @@ public class PropertiesParsedThreadPoolExecutor extends ThreadPoolExecutor imple
         private final TimeUnit rejectRetryTimeoutUnit;
 
         public PropertiesParsedRejectedExecutionHandler(InitializeProperties properties) {
-            this.rejectRetryTimeout = properties.getLong(PROPERTY_OF_REJECT_RETRY_TIMEOUT, 10L);
+            this.rejectRetryTimeout = properties.getLong(PROPERTY_OF_REJECT_RETRY_TIMEOUT, DEFAULT_VALUE_OF_REJECT_RETRY_TIMEOUT);
             this.rejectRetryTimeoutUnit = properties.getEnum(PROPERTY_OF_REJECT_RETRY_TIMEOUT_UNIT, TimeUnit.class,
-                    TimeUnit.SECONDS);
+                    DEFAULT_VALUE_OF_REJECT_RETRY_TIMEOUT_UNIT);
         }
 
         @Override
