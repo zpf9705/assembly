@@ -27,13 +27,29 @@ import top.osjf.cron.core.repository.CronTaskInfo;
  */
 public abstract class JfrUtil {
     /**
-     * Execute Runnable task and automatically collect JFR event
+     * Wraps cron task with JFR event collection.
+     * <p>
+     * Decorates the original runnable task, automatically generating JFR events during task execution.
+     * Used to monitor execution duration and exceptions for troubleshooting and performance analysis.
      *
-     * @param raw           the Original task to execute
-     * @param cronTaskInfo  the Cron task metadata
+     * @param raw           original cron task business logic
+     * @param cronTaskInfo  cron task metadata including task name, cron expression for JFR event
+     * @return wrapped Runnable with JFR instrumentation
+     */
+    public static Runnable withJfr(Runnable raw, CronTaskInfo cronTaskInfo) {
+        return new JfrAdaptationRunnable(raw, cronTaskInfo);
+    }
+
+    /**
+     * Executes runnable task and automatically collects JFR event.
+     * <p>
+     * Wraps the raw task via {@link #withJfr(Runnable, CronTaskInfo)} and runs it synchronously.
+     *
+     * @param raw           the original task to execute
+     * @param cronTaskInfo  the cron task metadata
      */
     public static void executeWithJfr(Runnable raw, CronTaskInfo cronTaskInfo)
     {
-        new JfrAdaptationRunnable(raw, cronTaskInfo).run();
+        withJfr(raw, cronTaskInfo).run();
     }
 }
