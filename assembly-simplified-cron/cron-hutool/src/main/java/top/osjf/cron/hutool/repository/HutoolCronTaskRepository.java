@@ -353,7 +353,7 @@ public class HutoolCronTaskRepository extends AbstractCronTaskRepository {
     @Override
     @NotNull
     public String registerInternal(@NotNull CronTask task) {
-        return registerInternal(task.getExpression(), new RunnableTaskBody(task.getRunnable()));
+        return registerInternal(task.getExpression(), task.getRunnable());
     }
 
     /**
