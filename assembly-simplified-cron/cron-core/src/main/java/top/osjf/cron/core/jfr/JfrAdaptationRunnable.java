@@ -29,7 +29,7 @@ import top.osjf.cron.core.repository.CronTaskInfo;
  * @author <a href="mailto:929160069@qq.com">zhangpengfei</a>
  * @since 3.0.2
  */
-public class JfrAdaptationRunnable implements Runnable {
+class JfrAdaptationRunnable implements Runnable {
 
     private final Runnable raw;
 
