@@ -22,7 +22,6 @@ import cn.hutool.cron.TaskExecutor;
 import cn.hutool.cron.TaskExecutorManager;
 import cn.hutool.cron.task.CronTask;
 import top.osjf.commons.lang.Nullable;
-import top.osjf.cron.core.jfr.JfrUtil;
 import top.osjf.cron.core.repository.CronTaskRepository;
 
 /**
@@ -103,7 +102,7 @@ class HutoolScheduler extends Scheduler {
             CronTaskRepository.LongTimedExecutor executor = repository.longTimed();
             executor.start();
             try {
-                JfrUtil.executeWithJfr(super::execute, repository.getCronTaskInfo(getId()));
+                super.execute();
             }
             finally {
                 executor.stop();
