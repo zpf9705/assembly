@@ -21,7 +21,7 @@ import io.micrometer.core.annotation.Counted;
 import top.osjf.commons.lang.Nullable;
 import top.osjf.commons.util.Assert;
 import top.osjf.cron.core.exception.CronInternalException;
-import top.osjf.cron.core.exception.UnsupportedTaskBodyException;
+import top.osjf.cron.core.exception.UnsupportedException;
 import top.osjf.cron.core.lifecycle.InitializeProperties;
 import top.osjf.cron.core.micrometer.SystemPropertiesTags;
 
@@ -286,9 +286,9 @@ public abstract class AbstractRunTimeoutRegistrarRepository
      *
      * @param body the generic task body instance to unwrap
      * @return the underlying {@link Runnable} extracted from the task body
-     * @throws UnsupportedTaskBodyException if the task body type cannot be converted to Runnable
+     * @throws UnsupportedException if the task body type cannot be converted to {@link Runnable}.
      */
-    protected Runnable asRunnable(TaskBody body) throws UnsupportedTaskBodyException {
+    protected Runnable asRunnable(TaskBody body) throws UnsupportedException {
         Assert.notNull(body, "TaskBody must not be null");
 
         if (body.isWrapperFor(Runnable.class)) {
@@ -297,7 +297,8 @@ public abstract class AbstractRunTimeoutRegistrarRepository
         else if (body.isWrapperFor(RunnableTaskBody.class)) {
             return body.unwrap(RunnableTaskBody.class).getRunnable();
         }
-        throw new UnsupportedTaskBodyException(body.getClass());
+        throw new UnsupportedException("Cannot convert TaskBody type " + body.getClass() + " to runnable " +
+                "java.lang.Runnable, tasks with execution‑timeout cannot be registered.");
     }
 
     /**
