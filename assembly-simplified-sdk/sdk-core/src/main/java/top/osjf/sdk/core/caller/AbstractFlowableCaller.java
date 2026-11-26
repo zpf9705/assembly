@@ -135,7 +135,9 @@ public abstract class AbstractFlowableCaller<R extends Response> extends Abstrac
                 if (retryIntervalMilliseconds > 0) {
                     try {
                         Thread.sleep(retryIntervalMilliseconds);
-                    } catch (InterruptedException ignored) {
+                    }
+                    catch (InterruptedException ignored) {
+                        Thread.currentThread().interrupt();
                         //When the thread sleep is interrupted, a retry is triggered directly.
                     }
                 }
