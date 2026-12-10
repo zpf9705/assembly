@@ -32,7 +32,7 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -80,8 +80,8 @@ public abstract class AbstractCronTaskRepository
     /** Key used to store task business description in default basic extend attribute group.*/
     public static final String EXTEND_INFO_OF_DESCRIPTION = "CRON_TASK_DESCRIPTION";
 
-    /** A unique identity list record that prohibits concurrent scheduling of individual tasks. */
-    private final CopyOnWriteArrayList<String> disallowConcurrentExecutionIds = new CopyOnWriteArrayList<>();
+    /** A unique identity Set recording that prohibits concurrent scheduling of individual tasks. */
+    private final Set<String> disallowConcurrentExecutionIds = new CopyOnWriteArraySet<>();
 
     /** Provide a custom task unique ID generator. */
     @Nullable private IDGenerator idGenerator;
@@ -533,7 +533,7 @@ public abstract class AbstractCronTaskRepository
             throw new NotSupportConcurrentExecutionException
                     (String.format("Scheduled task with id [%s] does not exist.", id));
         }
-        disallowConcurrentExecutionIds.addIfAbsent(id);
+        disallowConcurrentExecutionIds.add(id);
     }
 
     /**
