@@ -19,6 +19,7 @@ package top.osjf.cron.core.repository;
 import top.osjf.commons.lang.Nullable;
 import top.osjf.commons.util.Assert;
 import top.osjf.commons.util.StringUtils;
+import top.osjf.commons.util.compat.ArrayUtils;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
@@ -85,6 +86,10 @@ public class CronTaskBuilder implements CronTaskRepository.Builder {
     private boolean disallowConcurrentExecution;
 
     @Nullable private String description;
+
+    private String[] listenerNames;
+
+    private String[] excludeListenerNames;
 
     /** Mark to ensure build() only execute once for current builder instance. */
     private final AtomicBoolean built = new AtomicBoolean(false);
@@ -231,6 +236,20 @@ public class CronTaskBuilder implements CronTaskRepository.Builder {
         return this;
     }
 
+    @Override
+    public CronTaskRepository.Builder listeners(String... listenerNames) {
+        checkBuildFlag();
+        this.listenerNames = listenerNames;
+        return this;
+    }
+
+    @Override
+    public CronTaskRepository.Builder excludeListeners(String... excludeListenerNames) {
+        checkBuildFlag();
+        this.excludeListenerNames = excludeListenerNames;
+        return this;
+    }
+
     /**
      * Check whether the builder has completed construction.
      * If built, forbid modifying builder conditions.
@@ -283,6 +302,14 @@ public class CronTaskBuilder implements CronTaskRepository.Builder {
         // Resolve description string val.
         if (StringUtils.isNotBlank(description)) {
             repository.getExtendInfo(id).put(EXTEND_INFO_OF_DESCRIPTION, description);
+        }
+
+        if (ArrayUtils.isNotEmpty(listenerNames)) {
+
+        }
+
+        if (ArrayUtils.isNotEmpty(listenerNames)) {
+
         }
 
         return id;

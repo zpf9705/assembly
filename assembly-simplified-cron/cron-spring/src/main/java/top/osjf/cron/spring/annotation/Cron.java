@@ -17,6 +17,7 @@
 package top.osjf.cron.spring.annotation;
 
 import org.springframework.core.annotation.AliasFor;
+import top.osjf.cron.core.listener.CronListener;
 import top.osjf.cron.core.repository.RunTimeout;
 import top.osjf.cron.core.repository.RunTimes;
 
@@ -172,4 +173,38 @@ public @interface Cron {
      * to specify the environment configuration for task activation.
      */
     String[] profiles() default {};
+
+
+    /**
+     * <p>Specify {@link CronListener#getName() listener names} to direct this task
+     * to (whitelist).
+     * <p>When non-empty, only listeners whose registered name exactly matches an
+     * entry here are allowed to handle the task; all other listeners are ignored.
+     * Empty (default) means no whitelist restriction.
+     * <p>Evaluated before {@link #excludeListeners()}: a listener must match this
+     * whitelist (when non-empty) and must not appear in {@link #excludeListeners()}.
+     * If no listener remains, the task will not run.
+     * <p>The values are the unique names under which listeners are registered,
+     * matched exactly (case-sensitive).
+     *
+     * @return Listener names to direct to; empty means all listeners.
+     * @since 3.0.2
+     */
+    String[] listeners() default {};
+
+    /**
+     * <p>Specify {@link CronListener#getName() listener names} to exclude from handling
+     * this task (blacklist).
+     * <p>Matching listeners are removed from the candidate set; all other
+     * listeners still participate. Empty (default) means exclude nothing.
+     * <p>Applied after {@link #listeners()}. A name present in both arrays is a
+     * conflicting configuration: it is excluded (blacklist wins) and should be
+     * reported as a startup warning.
+     * <p>The values are the unique names under which listeners are registered,
+     * matched exactly (case-sensitive).
+     *
+     * @return Listener names to exclude; empty means exclude none.
+     * @since 3.0.2
+     */
+    String[] excludeListeners() default {};
 }
