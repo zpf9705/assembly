@@ -104,23 +104,41 @@ public class AnnotationMethodRegistrar extends AttributePriorityRegistrar {
 
         builder.withTask(cronTask);
 
-        Name name;
-        builder.withName((name = targetMethod.getAnnotation(Name.class)) != null ? name.value() : null);
+        if (name != null) {
+            builder.withName(name);
+        }
+        else if (targetMethod.isAnnotationPresent(Name.class)) {
+            builder.withName(targetMethod.getAnnotation(Name.class).value());
+        }
 
-        Description description;
-        builder.withDescription((description = targetMethod.getAnnotation(Description.class)) != null
-                ? description.value() : null);
+        if (description != null) {
+            builder.withDescription(description);
+        }
+        else if (targetMethod.isAnnotationPresent(Description.class)) {
+            builder.withDescription(targetMethod.getAnnotation(Description.class).value());
+        }
 
-        if (targetMethod.isAnnotationPresent(DisallowConcurrentExecution.class))
+        if (disallowConcurrentExecution != null && disallowConcurrentExecution) {
             builder.disallowConcurrentExecution();
+        }
+        else if (targetMethod.isAnnotationPresent(DisallowConcurrentExecution.class)) {
+            builder.disallowConcurrentExecution();
+        }
 
-        if (targetMethod.isAnnotationPresent(RunTimes.class)) {
+        if (runTimes != null) {
+            builder.limitRunTimes(runTimes);
+        }
+        else if (targetMethod.isAnnotationPresent(RunTimes.class)) {
             builder.limitRunTimes(targetMethod.getAnnotation(RunTimes.class).value());
         }
 
-        RunTimeout runTimeout;
-        builder.timeout((runTimeout = targetMethod.getAnnotation(RunTimeout.class)) != null
-                ? new RunningTimeout(runTimeout.timeout(), runTimeout.timeUnit(), runTimeout.policy()) : null);
+        if (runningTimeout != null) {
+            builder.timeout(runningTimeout);
+        }
+        else if (targetMethod.isAnnotationPresent(RunTimeout.class)) {
+            RunTimeout runTimeout = targetMethod.getAnnotation(RunTimeout.class);
+            builder.timeout(new RunningTimeout(runTimeout.timeout(), runTimeout.timeUnit(), runTimeout.policy()));
+        }
 
         if (listenerNames != null) {
             builder.listeners(listenerNames);
