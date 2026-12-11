@@ -18,6 +18,7 @@
 package top.osjf.cron.core.repository;
 
 import top.osjf.commons.util.Assert;
+import top.osjf.commons.util.compat.ArrayUtils;
 
 import java.lang.reflect.Method;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -140,14 +141,14 @@ public class AnnotationMethodRegistrar extends AttributePriorityRegistrar {
             builder.timeout(new RunningTimeout(runTimeout.timeout(), runTimeout.timeUnit(), runTimeout.policy()));
         }
 
-        if (listenerNames != null) {
+        if (ArrayUtils.isNotEmpty(listenerNames)) {
             builder.listeners(listenerNames);
         }
         else if (targetMethod.isAnnotationPresent(Listeners.class)) {
             builder.listeners(targetMethod.getAnnotation(Listeners.class).value());
         }
 
-        if (excludeListenerNames != null) {
+        if (ArrayUtils.isNotEmpty(excludeListenerNames)) {
             builder.excludeListeners(excludeListenerNames);
         }
         else if (targetMethod.isAnnotationPresent(ExcludeListeners.class)) {
