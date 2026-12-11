@@ -18,7 +18,7 @@
 package top.osjf.cron.spring.scheduler;
 
 import org.springframework.scheduling.support.ScheduledMethodRunnable;
-import top.osjf.commons.util.compat.ArrayUtils;
+import top.osjf.commons.lang.Nullable;
 import top.osjf.cron.core.repository.AttributePriorityRegistrar;
 import top.osjf.cron.spring.annotation.Cron;
 
@@ -30,30 +30,22 @@ import top.osjf.cron.spring.annotation.Cron;
  */
 public class AttributePriorityScheduledMethodRunnable extends ScheduledMethodRunnable {
 
-    private final AttributePriorityRegistrar attributePriorityRegistrar = new AttributePriorityRegistrar() {};
+    @Nullable private final String[] listenerNames;
 
-    public AttributePriorityScheduledMethodRunnable(ScheduledMethodRunnable raw) {
+    @Nullable private final String[] excludeListenerNames;
+
+    public AttributePriorityScheduledMethodRunnable(ScheduledMethodRunnable raw, Cron cron) {
         super(raw.getTarget(), raw.getMethod());
-    }
-
-    public AttributePriorityRegistrar getAttributePriorityRegistrar() {
-        return attributePriorityRegistrar;
+        this.listenerNames = cron.listeners();
+        this.excludeListenerNames = cron.excludeListeners();
     }
 
     /**
-     * Create wrapped runnable only when cron has listener settings
-     * @param raw original runnable
-     * @param cron cron config
-     * @return wrapped runnable or raw
+     * Fill listener and exclude-listener config into the given registrar
+     * @param candidate target registrar to populate
      */
-    public static Runnable create(ScheduledMethodRunnable raw, Cron cron) {
-        if (ArrayUtils.isEmpty(cron.listeners()) && ArrayUtils.isEmpty(cron.excludeListeners())) {
-            return raw;
-        }
-        AttributePriorityScheduledMethodRunnable runnable
-                = new AttributePriorityScheduledMethodRunnable(raw);
-        runnable.getAttributePriorityRegistrar().setListenerNames(cron.listeners());
-        runnable.getAttributePriorityRegistrar().setExcludeListenerNames(cron.excludeListeners());
-        return runnable;
+    public void populateRegistrar(AttributePriorityRegistrar candidate) {
+        candidate.setListenerNames(listenerNames);
+        candidate.setExcludeListenerNames(excludeListenerNames);
     }
 }
