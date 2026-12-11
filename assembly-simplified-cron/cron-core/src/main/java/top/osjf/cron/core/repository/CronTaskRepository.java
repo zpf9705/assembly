@@ -471,6 +471,31 @@ public interface CronTaskRepository extends Repository, RunTimesRegistrarReposit
         Builder withDescription(@Nullable String description);
 
         /**
+         * <p>Specify listener names to direct this task to (whitelist).
+         * <p>When non-empty, only listeners whose name returned by
+         * {@link top.osjf.cron.core.listener.CronListener#getName()} exactly matches an
+         * entry here are allowed to handle the task. Empty / not called means no restriction.
+         * <p>Evaluated before {@link #excludeListeners(String...)}; if no listener remains,
+         * the task will not run.
+         *
+         * @param listenerNames listener names to direct to
+         * @return current builder instance for chained calls
+         */
+        Builder listeners(String... listenerNames);
+
+        /**
+         * <p>Specify listener names to exclude from handling this task (blacklist).
+         * <p>Matching listeners are removed from the candidate set; empty / not called
+         * means exclude nothing.
+         * <p>Applied after {@link #listeners(String...)}; a name present in both is a
+         * conflicting configuration and is excluded (blacklist wins).
+         *
+         * @param excludeListenerNames listener names to exclude
+         * @return current builder instance for chained calls
+         */
+        Builder excludeListeners(String... excludeListenerNames);
+
+        /**
          * Validates assembled parameters, matches the corresponding overloaded
          * registration method, completes cron task registration and returns the
          * globally unique task ID.
@@ -493,17 +518,34 @@ public interface CronTaskRepository extends Repository, RunTimesRegistrarReposit
     /**
      * Retrieve the extended attribute container of the specified scheduled task by task ID.
      *
-     * <p>If the target task exists but no extended attributes have been set yet, a brand-new
-     * empty {@link CronTaskExtendInfo} instance will be returned by default.Developers are
-     * allowed to freely perform add, delete, modify and query operations on the returned
-     * extended attribute container.
+     * <p>If the task exists but has no extended attributes yet, an empty {@link CronTaskExtendInfo}
+     * is initialized and attached to the task; its reference is returned, so operations on it
+     * take effect immediately. Callers may freely add, remove, modify and query.
+     *
+     * <p><strong>Not thread-safe:</strong> the returned container must not be concurrently
+     * modified from multiple threads; callers are responsible for external synchronization.
      *
      * @param id the unique identifier of the target scheduled task
-     * @return non-null extended attribute container of the task
+     * @return non-null, task-owned extended attribute container (not thread-safe)
      * @throws CronInternalException if no task can be found for the given task id
      * @since 3.0.2
      */
     CronTaskExtendInfo getExtendInfo(String id);
+
+    /**
+     * Returns the listener binding for the given task ID, creating an empty one on
+     * first access.
+     *
+     * <p><strong>The returned {@link ListenerBinding} is NOT thread-safe.</strong>
+     * Callers must provide external synchronization when mutating it from multiple
+     * threads.
+     *
+     * @param id the unique identifier of the scheduled task
+     * @return the non-null listener binding of the task (not thread-safe)
+     * @throws CronInternalException if no task can be found for the given task id
+     * @since 3.0.2
+     */
+    ListenerBinding getListenerBinding(String id);
 
     /**
      * Builds and returns a ready-to-use {@link CronTaskRepository} instance.
