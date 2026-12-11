@@ -170,22 +170,34 @@ public class CronAnnotationPostProcessor implements ApplicationContextAware,
     protected void processCron(Cron cron, Method method, Object bean) {
         String[] profiles = cron.profiles();
         synchronized (this.cronTasks) {
-            //No environment specified or specified environment adapted
-            // to the current activated environment.
-            if (ArrayUtils.isEmpty(profiles) ||
-                    Arrays.stream(profiles)
-                            .anyMatch(profileName -> ArrayUtils.contains(environment.getActiveProfiles(), profileName))) {
-            // Prioritize using the cron expression configured in @Cron annotation.
-            // If the expression is blank, resolve the {@link Expression} annotation on the target
-                // method automatically.
+            // No environment specified, or the specified profile matches the currently activated environment.
+            boolean matchProfile = ArrayUtils.isEmpty(profiles)
+                    || Arrays.stream(profiles)
+                    .anyMatch(profileName -> ArrayUtils.contains(environment.getActiveProfiles(), profileName));
+            if (matchProfile) {
+                // Prioritize the expression configured in the @Cron annotation.
+                // If blank, resolve the {@link Expression} annotation on the target method automatically.
                 String expression = cron.expression();
+                AnnotationMethodRegistrar cronTask;
+
                 if (StringUtils.hasText(expression)) {
-                    cronTasks.add(new AnnotationMethodRegistrar
-                            (new CronTask(expression, createRunnable(bean, method))));
+                    cronTask = new AnnotationMethodRegistrar(new CronTask(expression, createRunnable(bean, method)));
+                } else {
+                    cronTask = new AnnotationMethodRegistrar(bean, method);
                 }
-                else {
-                    cronTasks.add(new AnnotationMethodRegistrar(bean, method));
+
+                // Set the listener display to prioritize whitelist settings
+                String[] listeners = cron.listeners();
+                if (ArrayUtils.isNotEmpty(listeners)) {
+                    cronTask.setListenerNames(listeners);
                 }
+                // Set the listener display to prioritize blacklisting
+                String[] excludeListeners = cron.excludeListeners();
+                if (ArrayUtils.isNotEmpty(excludeListeners)) {
+                    cronTask.setExcludeListenerNames(excludeListeners);
+                }
+
+                cronTasks.add(cronTask);
             }
         }
     }
@@ -212,17 +224,17 @@ public class CronAnnotationPostProcessor implements ApplicationContextAware,
     private void finishRegistration() {
         // Check the number of specific interface beans to determine their unique existence.
         checkRepositoryBeanNumber();
-
-        // Register the scheduled task collection.
         CronTaskRepository cronTaskRepository = applicationContext.getBean(CronTaskRepository.class);
-        for (AnnotationMethodRegistrar cronTask : cronTasks) {
-            cronTask.registerFor(cronTaskRepository);
-        }
 
         // Register the scheduled task listener collection.
         Collection<CronListener> listeners = applicationContext.getBeansOfType(CronListener.class).values();
         for (CronListener listener : listeners) {
             cronTaskRepository.addListener(listener);
+        }
+
+        // Register the scheduled task collection.
+        for (AnnotationMethodRegistrar cronTask : cronTasks) {
+            cronTask.registerFor(cronTaskRepository);
         }
 
         // Print registration summary log
