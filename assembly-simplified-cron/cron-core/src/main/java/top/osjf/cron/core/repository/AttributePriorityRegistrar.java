@@ -97,7 +97,7 @@ public abstract class AttributePriorityRegistrar {
      * during task registration.
      * @param listenerNames listener name array
      */
-    public void setListenerNames(String[] listenerNames) {
+    public void setListenerNames(@Nullable String[] listenerNames) {
         this.listenerNames = listenerNames;
     }
 
@@ -106,7 +106,7 @@ public abstract class AttributePriorityRegistrar {
      * during task registration.
      * @param excludeListenerNames excluded listener name array
      */
-    public void setExcludeListenerNames(String[] excludeListenerNames) {
+    public void setExcludeListenerNames(@Nullable String[] excludeListenerNames) {
         this.excludeListenerNames = excludeListenerNames;
     }
 }
