@@ -23,6 +23,7 @@ import top.osjf.commons.lang.Ordered;
 import top.osjf.commons.lang.Wrapper;
 import top.osjf.commons.util.Assert;
 import top.osjf.commons.util.CollectionUtils;
+import top.osjf.commons.util.compat.ArrayUtils;
 import top.osjf.cron.core.repository.Repository;
 import top.osjf.cron.core.repository.RepositoryContext;
 import top.osjf.cron.core.repository.TypedRepositoryContext;
@@ -265,6 +266,10 @@ public abstract class CronListenerCollector implements Wrapper {
 
         private final AtomicBoolean buildFlag = new AtomicBoolean(false);
 
+        @Nullable private String[] listeners;
+
+        @Nullable private String[] excludeListeners;
+
         /**
          * Private constructor, create builder via {@link #newQueryBuilder()}
          * @param cronListeners original full list of cron listeners
@@ -338,6 +343,28 @@ public abstract class CronListenerCollector implements Wrapper {
         }
 
         /**
+         * Set an array of listener names that need to be specified to include listeners.
+         * @param listeners listener names to include
+         * @return current builder instance for chain call
+         */
+        public ListenerQueryBuilder listeners(String... listeners) {
+            checkBuildFlag();
+            this.listeners = listeners;
+            return this;
+        }
+
+        /**
+         * Set the listener name array that needs to exclude listening.
+         * @param excludeListeners listener names to exclude
+         * @return current builder instance for chain call
+         */
+        public ListenerQueryBuilder excludeListeners(String... excludeListeners) {
+            checkBuildFlag();
+            this.excludeListeners = excludeListeners;
+            return this;
+        }
+
+        /**
          * Execute filtering rules and return the matched listener list.
          *
          * @return filtered listener list, empty list if original collection is empty
@@ -357,6 +384,10 @@ public abstract class CronListenerCollector implements Wrapper {
             List<CronListener> result = cronListeners.stream().filter(cronListener ->
                             (sync != (cronListener instanceof AsyncCronListener)) &&
                     (propagateStrategy == null || propagateStrategy == cronListener.getListenerErrorPropagateStrategy()))
+                    .filter(cronListener -> ArrayUtils.isEmpty(listeners)
+                            || ArrayUtils.contains(listeners, cronListener.getName()))
+                    .filter(cronListener -> ArrayUtils.isEmpty(excludeListeners) ||
+                            !ArrayUtils.contains(excludeListeners, cronListener.getName()))
                     .collect(Collectors.toList());
             if (sort) OrderComparator.sort(result);
             return (List<C>) result;
