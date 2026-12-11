@@ -18,6 +18,8 @@
 package top.osjf.cron.core.repository;
 
 
+import top.osjf.commons.util.Assert;
+
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -36,11 +38,18 @@ import java.util.Set;
  */
 public final class ListenerBinding {
 
+    private final CronListenerRepository listenerRepository;
+
     /** Whitelist: empty means no restriction, i.e. all listeners. */
     private final Set<String> listeners = new LinkedHashSet<>();
 
     /** Blacklist: empty means exclude nothing. */
     private final Set<String> excludeListeners = new LinkedHashSet<>();
+
+    public ListenerBinding(CronListenerRepository listenerRepository) {
+        Assert.notNull(listenerRepository, "listenerRepository must not be null");
+        this.listenerRepository = listenerRepository;
+    }
 
     /**
      * Add a listener name to the whitelist.
@@ -49,6 +58,8 @@ public final class ListenerBinding {
      *                     {@link top.osjf.cron.core.listener.CronListener#getName()}
      */
     public void addListener(String listenerName) {
+        Assert.hasText(listenerName, "listenerName must not be null");
+        assertListenerRegistered(listenerName);
         listeners.add(listenerName);
     }
 
@@ -58,6 +69,9 @@ public final class ListenerBinding {
      * @param listenerNames set of listener names
      */
     public void addListeners(Set<String> listenerNames) {
+        Assert.notEmpty(listenerNames, "listenerNames must not be empty");
+        for (String listenerName : listenerNames)
+            assertListenerRegistered(listenerName);
         listeners.addAll(listenerNames);
     }
 
@@ -67,7 +81,57 @@ public final class ListenerBinding {
      * @param listenerNames array of listener names
      */
     public void addListeners(String... listenerNames) {
+        Assert.notEmpty(listenerNames, "listenerNames must not be empty");
+        for (String listenerName : listenerNames)
+            assertListenerRegistered(listenerName);
         Collections.addAll(this.listeners, listenerNames);
+    }
+
+    /**
+     * Add a listener name to the blacklist.
+     *
+     * @param excludeListener listener name, as returned by
+     *                     {@link top.osjf.cron.core.listener.CronListener#getName()}
+     */
+    public void addExcludeListener(String excludeListener) {
+        Assert.hasText(excludeListener, "excludeListener must not be null");
+        assertListenerRegistered(excludeListener);
+        excludeListeners.add(excludeListener);
+    }
+
+    /**
+     * Add multiple listener names to the blacklist.
+     *
+     * @param excludeListenerNames set of listener names
+     */
+    public void addExcludeListeners(Set<String> excludeListenerNames) {
+        Assert.notEmpty(excludeListenerNames, "excludeListenerNames must not be empty");
+        for (String listenerName : excludeListenerNames)
+            assertListenerRegistered(listenerName);
+        excludeListeners.addAll(excludeListenerNames);
+    }
+
+    /**
+     * Add multiple listener names to the blacklist.
+     *
+     * @param excludeListenerNames array of listener names
+     */
+    public void addExcludeListeners(String... excludeListenerNames) {
+        Assert.notEmpty(excludeListenerNames, "excludeListenerNames must not be empty");
+        for (String listenerName : excludeListenerNames)
+            assertListenerRegistered(listenerName);
+        Collections.addAll(this.excludeListeners, excludeListenerNames);
+    }
+
+    /**
+     * Asserts that a listener is registered under the given name.
+     * @param listenerName the listener name to check
+     * @throws ListenerNotRegisteredException if no listener is registered under the name
+     */
+    private void assertListenerRegistered(String listenerName) {
+        if (listenerRepository.getListener(listenerName) == null) {
+            throw new ListenerNotRegisteredException(listenerName);
+        }
     }
 
     /**
@@ -80,40 +144,12 @@ public final class ListenerBinding {
     }
 
     /**
-     * Add a listener name to the blacklist.
-     *
-     * @param listenerName listener name, as returned by
-     *                     {@link top.osjf.cron.core.listener.CronListener#getName()}
-     */
-    public void addExcludeListener(String listenerName) {
-        excludeListeners.add(listenerName);
-    }
-
-    /**
-     * Add multiple listener names to the blacklist.
-     *
-     * @param listenerNames set of listener names
-     */
-    public void addExcludeListeners(Set<String> listenerNames) {
-        excludeListeners.addAll(listenerNames);
-    }
-
-    /**
-     * Add multiple listener names to the blacklist.
-     *
-     * @param excludeListenerNames array of listener names
-     */
-    public void addExcludeListeners(String... excludeListenerNames) {
-        Collections.addAll(this.excludeListeners, excludeListenerNames);
-    }
-
-    /**
      * Remove a listener name from the blacklist.
      *
-     * @param listenerName listener name
+     * @param excludeListenerName listener name
      */
-    public void removeExcludeListener(String listenerName) {
-        excludeListeners.remove(listenerName);
+    public void removeExcludeListener(String excludeListenerName) {
+        excludeListeners.remove(excludeListenerName);
     }
 
     /**
@@ -129,11 +165,11 @@ public final class ListenerBinding {
     /**
      * Whether the name is present in the blacklist.
      *
-     * @param listenerName listener name
+     * @param excludeListenerName listener name
      * @return {@code true} if present in the blacklist, otherwise {@code false}
      */
-    public boolean containsExcludeListener(String listenerName) {
-        return excludeListeners.contains(listenerName);
+    public boolean containsExcludeListener(String excludeListenerName) {
+        return excludeListeners.contains(excludeListenerName);
     }
 
     /**
