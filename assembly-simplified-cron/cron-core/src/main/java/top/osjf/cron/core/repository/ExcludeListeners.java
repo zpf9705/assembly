@@ -17,6 +17,8 @@
 
 package top.osjf.cron.core.repository;
 
+import java.lang.annotation.*;
+
 /**
  * Annotation for the blacklist of scheduled task listeners.
  *
@@ -28,6 +30,9 @@ package top.osjf.cron.core.repository;
  * @author <a href="mailto:929160069@qq.com">zhangpengfei</a>
  * @since 3.0.2
  */
+@Documented
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
 public @interface ExcludeListeners {
     /**
      * @return Array of listener names for the blacklist.
