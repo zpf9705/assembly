@@ -304,12 +304,14 @@ public class CronTaskBuilder implements CronTaskRepository.Builder {
             repository.getExtendInfo(id).put(EXTEND_INFO_OF_DESCRIPTION, description);
         }
 
+        // Set the whitelist name set for the listener.
         if (ArrayUtils.isNotEmpty(listenerNames)) {
-
+            repository.getListenerBinding(id).addListeners(listenerNames);
         }
 
-        if (ArrayUtils.isNotEmpty(listenerNames)) {
-
+        // Set the blacklist name set for the listener.
+        if (ArrayUtils.isNotEmpty(excludeListenerNames)) {
+            repository.getListenerBinding(id).addExcludeListeners(excludeListenerNames);
         }
 
         return id;
