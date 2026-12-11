@@ -187,6 +187,9 @@ public @interface Cron {
      * <p>The values are the unique names under which listeners are registered,
      * matched exactly (case-sensitive).
      *
+     * <p>Can be replaced by annotation {@link top.osjf.cron.core.repository.Listeners},
+     * but explicitly set values take higher priority.
+     *
      * @return Listener names to direct to; empty means all listeners.
      * @since 3.0.2
      */
@@ -202,6 +205,9 @@ public @interface Cron {
      * reported as a startup warning.
      * <p>The values are the unique names under which listeners are registered,
      * matched exactly (case-sensitive).
+     *
+     * <p>Can be replaced by annotation {@link top.osjf.cron.core.repository.ExcludeListeners},
+     * but explicitly set values take higher priority.
      *
      * @return Listener names to exclude; empty means exclude none.
      * @since 3.0.2
