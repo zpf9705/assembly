@@ -89,6 +89,9 @@ public abstract class AbstractCronTaskRepository
     /** Thread-safe multi-dimensional extended attribute storage container for custom business metadata. */
     private final ConcurrentMap<String, CronTaskExtendInfo> extendInfos = new ConcurrentHashMap<>();
 
+    /** Listener bindings keyed by task ID. Each binding holds the task's whitelist and blacklist of listener names.*/
+    private final ConcurrentMap<String, ListenerBinding> listenerBindings = new ConcurrentHashMap<>();
+
     /**
      * {@inheritDoc}
      */
@@ -668,6 +671,20 @@ public abstract class AbstractCronTaskRepository
             throw new CronInternalException(String.format("Scheduled task with id [%s] does not exist.", id));
         }
         return extendInfos.computeIfAbsent(id, this::newCronTaskExtendInfo);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    @NotNull
+    public ListenerBinding getListenerBinding(String id) {
+        Assert.hasText(id, "id must not be null or blank");
+
+        if (!hasCronTaskInfo(id)) {
+            throw new CronInternalException(String.format("Scheduled task with id [%s] does not exist.", id));
+        }
+        return listenerBindings.computeIfAbsent(id, s -> new ListenerBinding(this));
     }
 
     /**
