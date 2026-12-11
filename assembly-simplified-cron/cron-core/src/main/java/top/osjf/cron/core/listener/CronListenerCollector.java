@@ -23,15 +23,11 @@ import top.osjf.commons.lang.Ordered;
 import top.osjf.commons.lang.Wrapper;
 import top.osjf.commons.util.Assert;
 import top.osjf.commons.util.CollectionUtils;
-import top.osjf.commons.util.compat.ArrayUtils;
 import top.osjf.cron.core.repository.Repository;
 import top.osjf.cron.core.repository.RepositoryContext;
 import top.osjf.cron.core.repository.TypedRepositoryContext;
 
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -266,9 +262,9 @@ public abstract class CronListenerCollector implements Wrapper {
 
         private final AtomicBoolean buildFlag = new AtomicBoolean(false);
 
-        @Nullable private String[] listeners;
+        @Nullable private Set<String> listeners;
 
-        @Nullable private String[] excludeListeners;
+        @Nullable private Set<String> excludeListeners;
 
         /**
          * Private constructor, create builder via {@link #newQueryBuilder()}
@@ -347,7 +343,7 @@ public abstract class CronListenerCollector implements Wrapper {
          * @param listeners listener names to include
          * @return current builder instance for chain call
          */
-        public ListenerQueryBuilder listeners(String... listeners) {
+        public ListenerQueryBuilder listeners(@Nullable Set<String> listeners) {
             checkBuildFlag();
             this.listeners = listeners;
             return this;
@@ -358,7 +354,7 @@ public abstract class CronListenerCollector implements Wrapper {
          * @param excludeListeners listener names to exclude
          * @return current builder instance for chain call
          */
-        public ListenerQueryBuilder excludeListeners(String... excludeListeners) {
+        public ListenerQueryBuilder excludeListeners(@Nullable Set<String> excludeListeners) {
             checkBuildFlag();
             this.excludeListeners = excludeListeners;
             return this;
@@ -384,10 +380,10 @@ public abstract class CronListenerCollector implements Wrapper {
             List<CronListener> result = cronListeners.stream().filter(cronListener ->
                             (sync != (cronListener instanceof AsyncCronListener)) &&
                     (propagateStrategy == null || propagateStrategy == cronListener.getListenerErrorPropagateStrategy()))
-                    .filter(cronListener -> ArrayUtils.isEmpty(listeners)
-                            || ArrayUtils.contains(listeners, cronListener.getName()))
-                    .filter(cronListener -> ArrayUtils.isEmpty(excludeListeners) ||
-                            !ArrayUtils.contains(excludeListeners, cronListener.getName()))
+                    .filter(cronListener -> CollectionUtils.isEmpty(listeners)
+                            || listeners.contains(cronListener.getName()))
+                    .filter(cronListener -> CollectionUtils.isEmpty(excludeListeners) ||
+                            !excludeListeners.contains(cronListener.getName()))
                     .collect(Collectors.toList());
             if (sort) OrderComparator.sort(result);
             return (List<C>) result;
