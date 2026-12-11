@@ -38,7 +38,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @author <a href="mailto:929160069@qq.com">zhangpengfei</a>
  * @since 3.0.2
  */
-public class AnnotationMethodRegistrar extends PriorityRegistrar {
+public class AnnotationMethodRegistrar extends AttributePriorityRegistrar {
 
     /** The target method parsed from cron task runnable, used to resolve governance annotations. */
     private final Method targetMethod;
