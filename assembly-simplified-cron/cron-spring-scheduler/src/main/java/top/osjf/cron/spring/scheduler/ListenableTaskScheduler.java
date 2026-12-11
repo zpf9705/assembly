@@ -97,7 +97,13 @@ public abstract class ListenableTaskScheduler extends AbstractCronTaskRepository
             CronTask cronTask = new CronTask(((CronTrigger) trigger).getExpression()
                     , new CronMethodRunnable(((ScheduledMethodRunnable) task).getTarget(),
                     ((ScheduledMethodRunnable) task).getMethod()));
-            String id = new AnnotationMethodRegistrar(cronTask).registerFor(this);
+
+            AnnotationMethodRegistrar registrar = new AnnotationMethodRegistrar(cronTask);
+            // Fill in the Registrar's configuration
+            if (task instanceof AttributePriorityScheduledMethodRunnable) {
+                ((AttributePriorityScheduledMethodRunnable) task).populateRegistrar(registrar);
+            }
+            String id = registrar.registerFor(this);
 
             // The new CronTaskRegistrar (cronTask). registrant For (this) will execute the internal
             // brochure and retrieve it directly from the cache based on the ID after returning it.
