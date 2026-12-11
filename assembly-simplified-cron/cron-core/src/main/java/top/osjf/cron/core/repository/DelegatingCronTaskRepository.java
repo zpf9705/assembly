@@ -216,6 +216,11 @@ public abstract class DelegatingCronTaskRepository implements CronTaskRepository
     }
 
     @Override
+    public ListenerBinding getListenerBinding(String id) {
+        return delegate.getListenerBinding(id);
+    }
+
+    @Override
     public String register(String expression, Runnable runnable) throws CronInternalException {
         return delegate.register(expression, runnable);
     }
