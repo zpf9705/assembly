@@ -54,8 +54,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.util.StringValueResolver;
 import top.osjf.commons.lang.NotNull;
 import top.osjf.commons.util.compat.ArrayUtils;
+import top.osjf.cron.core.repository.Expression;
 import top.osjf.cron.spring.annotation.Cron;
 import top.osjf.cron.spring.annotation.Crones;
+import top.osjf.cron.spring.scheduler.AttributePriorityScheduledMethodRunnable;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
@@ -549,10 +551,16 @@ public class ScheduledAnnotationBeanPostProcessor
                 return;
             }
         }
-        Runnable runnable = createRunnable(bean, method);
-        String expression = cron.expression(); // Must not be blank in 3.0.2
+        String expression = cron.expression();
+        if (!StringUtils.hasText(expression)) {
+            if (method.isAnnotationPresent(Expression.class)) {
+                expression = method.getAnnotation(Expression.class).value();
+            }
+        }
         Assert.hasText(expression, "Cron expression cannot be blank");
         CronTrigger cronTrigger = new CronTrigger(expression);
+        Runnable runnable = AttributePriorityScheduledMethodRunnable
+                .create((ScheduledMethodRunnable) createRunnable(bean, method), cron);
         CronTask cronTask = new CronTask(runnable, cronTrigger);
         ScheduledTask scheduledTask = this.registrar.scheduleCronTask(cronTask);
         synchronized (this.scheduledTasks) {
