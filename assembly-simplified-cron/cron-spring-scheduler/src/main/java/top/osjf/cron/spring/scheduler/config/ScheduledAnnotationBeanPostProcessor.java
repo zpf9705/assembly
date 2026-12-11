@@ -559,8 +559,8 @@ public class ScheduledAnnotationBeanPostProcessor
         }
         Assert.hasText(expression, "Cron expression cannot be blank");
         CronTrigger cronTrigger = new CronTrigger(expression);
-        Runnable runnable = AttributePriorityScheduledMethodRunnable
-                .create((ScheduledMethodRunnable) createRunnable(bean, method), cron);
+        Runnable runnable = new AttributePriorityScheduledMethodRunnable
+                ((ScheduledMethodRunnable) createRunnable(bean, method), cron);
         CronTask cronTask = new CronTask(runnable, cronTrigger);
         ScheduledTask scheduledTask = this.registrar.scheduleCronTask(cronTask);
         synchronized (this.scheduledTasks) {
