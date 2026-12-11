@@ -122,12 +122,18 @@ public class AnnotationMethodRegistrar extends PriorityRegistrar {
         builder.timeout((runTimeout = targetMethod.getAnnotation(RunTimeout.class)) != null
                 ? new RunningTimeout(runTimeout.timeout(), runTimeout.timeUnit(), runTimeout.policy()) : null);
 
-        if (targetMethod.isAnnotationPresent(Listeners.class)) {
+        if (listenerNames != null) {
+            builder.listeners(listenerNames);
+        }
+        else if (targetMethod.isAnnotationPresent(Listeners.class)) {
             builder.listeners(targetMethod.getAnnotation(Listeners.class).value());
         }
 
-        if (targetMethod.isAnnotationPresent(ExcludeListeners.class)) {
-            builder.listeners(targetMethod.getAnnotation(ExcludeListeners.class).value());
+        if (excludeListenerNames != null) {
+            builder.excludeListeners(excludeListenerNames);
+        }
+        else if (targetMethod.isAnnotationPresent(ExcludeListeners.class)) {
+            builder.excludeListeners(targetMethod.getAnnotation(ExcludeListeners.class).value());
         }
 
         return builder.build();
