@@ -19,6 +19,7 @@ package top.osjf.cron.core.listener;
 import org.slf4j.LoggerFactory;
 import top.osjf.commons.lang.Nullable;
 import top.osjf.commons.util.*;
+import top.osjf.cron.core.repository.ListenerBinding;
 import top.osjf.cron.core.repository.RepositoryContext;
 
 import java.lang.reflect.Constructor;
@@ -26,6 +27,7 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
@@ -130,11 +132,18 @@ public enum ListenerLifecycle {
         if (localData != null) {
             ListenerContext listenerContext = localData.listenerContext;
 
+            // Attempt to obtain likes and dislikes listeners for filtering purposes.
+            ListenerBinding listenerBinding
+                    = listenerContext.getRepositoryContext().getRepository().getListenerBinding(listenerContext.getID());
+            Set<String> listeners = listenerBinding.listenersView();
+            Set<String> excludeListeners = listenerBinding.excludeListenersView();
+
             try {
                 // When the isolation strategy is in effect, the event is directly terminated and not
                 // propagated outward. Only the current listener consumes this abnormal event
                 if (!(listenerContext instanceof ListenerErrorContext)) {
-                    List<AsyncCronListener> asyncCronListeners = collector.newQueryBuilder().async().sort().build();
+                    List<AsyncCronListener> asyncCronListeners = collector.newQueryBuilder().async().sort()
+                            .listeners(listeners).excludeListeners(excludeListeners).build();
                     for (AsyncCronListener asyncCronListener : asyncCronListeners) {
 
                         // When executing the current asynchronous listener, it is necessary to determine whether
@@ -159,7 +168,8 @@ public enum ListenerLifecycle {
                 }
 
                 if (!(listenerContext instanceof ListenerErrorContext)) {
-                    for (CronListener cronListener : collector.newQueryBuilder().sync().sort().build()) {
+                    for (CronListener cronListener : collector.newQueryBuilder().sync().sort()
+                            .listeners(listeners).excludeListeners(excludeListeners).build()) {
                         try {
                             consumer.accept(cronListener, listenerContext, e);
                         }
@@ -194,7 +204,7 @@ public enum ListenerLifecycle {
                     }
                     // PROPAGATE strategy: execute synchronous propagate listeners in order sorted.
                     for (CronListener propagateCronListener : collector.newQueryBuilder().sync().propagate().sort()
-                            .build())
+                            .listeners(listeners).excludeListeners(excludeListeners).build())
                     {
                         if (propagateCronListener == errorCronListener) {
                             continue;
