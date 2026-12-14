@@ -18,6 +18,8 @@
 package top.osjf.cron.core.repository;
 
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import top.osjf.commons.util.Assert;
 
 import java.util.Collections;
@@ -37,6 +39,8 @@ import java.util.Set;
  * @since 3.0.2
  */
 public final class ListenerBinding {
+
+    private final Logger logger = LoggerFactory.getLogger(ListenerBinding.class);
 
     private final CronListenerRepository listenerRepository;
 
@@ -59,7 +63,7 @@ public final class ListenerBinding {
      */
     public void addListener(String listenerName) {
         Assert.hasText(listenerName, "listenerName must not be null");
-        assertListenerRegistered(listenerName);
+        checkListenerExists(listenerName);
         listeners.add(listenerName);
     }
 
@@ -71,7 +75,7 @@ public final class ListenerBinding {
     public void addListeners(Set<String> listenerNames) {
         Assert.notEmpty(listenerNames, "listenerNames must not be empty");
         for (String listenerName : listenerNames)
-            assertListenerRegistered(listenerName);
+            checkListenerExists(listenerName);
         listeners.addAll(listenerNames);
     }
 
@@ -83,7 +87,7 @@ public final class ListenerBinding {
     public void addListeners(String... listenerNames) {
         Assert.notEmpty(listenerNames, "listenerNames must not be empty");
         for (String listenerName : listenerNames)
-            assertListenerRegistered(listenerName);
+            checkListenerExists(listenerName);
         Collections.addAll(this.listeners, listenerNames);
     }
 
@@ -95,7 +99,7 @@ public final class ListenerBinding {
      */
     public void addExcludeListener(String excludeListener) {
         Assert.hasText(excludeListener, "excludeListener must not be null");
-        assertListenerRegistered(excludeListener);
+        checkListenerExists(excludeListener);
         excludeListeners.add(excludeListener);
     }
 
@@ -107,7 +111,7 @@ public final class ListenerBinding {
     public void addExcludeListeners(Set<String> excludeListenerNames) {
         Assert.notEmpty(excludeListenerNames, "excludeListenerNames must not be empty");
         for (String listenerName : excludeListenerNames)
-            assertListenerRegistered(listenerName);
+            checkListenerExists(listenerName);
         excludeListeners.addAll(excludeListenerNames);
     }
 
@@ -119,18 +123,25 @@ public final class ListenerBinding {
     public void addExcludeListeners(String... excludeListenerNames) {
         Assert.notEmpty(excludeListenerNames, "excludeListenerNames must not be empty");
         for (String listenerName : excludeListenerNames)
-            assertListenerRegistered(listenerName);
+            checkListenerExists(listenerName);
         Collections.addAll(this.excludeListeners, excludeListenerNames);
     }
 
     /**
-     * Asserts that a listener is registered under the given name.
-     * @param listenerName the listener name to check
-     * @throws ListenerNotRegisteredException if no listener is registered under the name
+     * Check whether the listener corresponding to the name exists in the repository.
+     * <p>
+     * If it does not exist, only a warning log will be printed, and the binding record will still be
+     * retained. After the listener with the same name is registered subsequently, the binding rule will
+     * take effect automatically.
+     *
+     * @param listenerName the name of the listener to verify
      */
-    private void assertListenerRegistered(String listenerName) {
+    private void checkListenerExists(String listenerName) {
         if (listenerRepository.getListener(listenerName) == null) {
-            throw new ListenerNotRegisteredException(listenerName);
+            if (logger.isWarnEnabled()) {
+                logger.warn("Cron listener named [{}] not found at binding time, the binding record has been saved. " +
+                        "It will take effect automatically after the listener is registered later.", listenerName);
+            }
         }
     }
 
