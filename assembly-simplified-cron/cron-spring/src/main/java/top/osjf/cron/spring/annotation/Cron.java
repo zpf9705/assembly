@@ -18,8 +18,7 @@ package top.osjf.cron.spring.annotation;
 
 import org.springframework.core.annotation.AliasFor;
 import top.osjf.cron.core.listener.CronListener;
-import top.osjf.cron.core.repository.RunTimeout;
-import top.osjf.cron.core.repository.RunTimes;
+import top.osjf.cron.core.repository.*;
 
 import java.lang.annotation.*;
 
@@ -86,8 +85,14 @@ import java.lang.annotation.*;
  *
  * @author <a href="mailto:929160069@qq.com">zhangpengfei</a>
  * @since 1.0.0
+ * @see AnnotationMethodRegistrar
  * @see RunTimes
  * @see RunTimeout
+ * @see Listeners
+ * @see ExcludeListeners
+ * @see DisallowConcurrentExecution
+ * @see Name
+ * @see Description
  */
 @Target({ElementType.METHOD, ElementType.ANNOTATION_TYPE})
 @Retention(RetentionPolicy.RUNTIME)
