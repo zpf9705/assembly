@@ -481,7 +481,7 @@ public interface CronTaskRepository extends Repository, RunTimesRegistrarReposit
          * @param listenerNames listener names to direct to
          * @return current builder instance for chained calls
          */
-        Builder listeners(String... listenerNames);
+        Builder listeners(@Nullable String... listenerNames);
 
         /**
          * <p>Specify listener names to exclude from handling this task (blacklist).
@@ -493,7 +493,7 @@ public interface CronTaskRepository extends Repository, RunTimesRegistrarReposit
          * @param excludeListenerNames listener names to exclude
          * @return current builder instance for chained calls
          */
-        Builder excludeListeners(String... excludeListenerNames);
+        Builder excludeListeners(@Nullable String... excludeListenerNames);
 
         /**
          * Validates assembled parameters, matches the corresponding overloaded

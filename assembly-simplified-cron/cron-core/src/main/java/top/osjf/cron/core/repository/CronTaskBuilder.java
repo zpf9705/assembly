@@ -87,9 +87,9 @@ public class CronTaskBuilder implements CronTaskRepository.Builder {
 
     @Nullable private String description;
 
-    private String[] listenerNames;
+    @Nullable private String[] listenerNames;
 
-    private String[] excludeListenerNames;
+    @Nullable private String[] excludeListenerNames;
 
     /** Mark to ensure build() only execute once for current builder instance. */
     private final AtomicBoolean built = new AtomicBoolean(false);
@@ -237,14 +237,14 @@ public class CronTaskBuilder implements CronTaskRepository.Builder {
     }
 
     @Override
-    public CronTaskRepository.Builder listeners(String... listenerNames) {
+    public CronTaskRepository.Builder listeners(@Nullable String... listenerNames) {
         checkBuildFlag();
         this.listenerNames = listenerNames;
         return this;
     }
 
     @Override
-    public CronTaskRepository.Builder excludeListeners(String... excludeListenerNames) {
+    public CronTaskRepository.Builder excludeListeners(@Nullable String... excludeListenerNames) {
         checkBuildFlag();
         this.excludeListenerNames = excludeListenerNames;
         return this;
