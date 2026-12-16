@@ -508,8 +508,11 @@ public interface CronTaskRepository extends Repository, RunTimesRegistrarReposit
     }
 
     /**
-     * Returns all {@link TaskBody} implementation classes supported by the current task
-     * repository.
+     * Returns all {@link TaskBody} implementation classes supported by the current task repository.
+     * <p>An empty array means this repository does not support any {@link TaskBody} registration
+     * (or is misconfigured).
+     * <p>Callers should validate before invoking {@link #register(String expression, TaskBody body)}.
+     *
      * @return array of supported {@link TaskBody} implementation types
      * @since 3.0.2
      */
